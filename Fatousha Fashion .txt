@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fatousha Fashion</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8f9fa;
+    }
+    header {
+      background: linear-gradient(90deg, #2c3e50, #34495e);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+    nav {
+      background: #34495e;
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+    }
+    nav a {
+      color: #00aced;
+      margin: 0 20px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover {
+      color: #1abc9c;
+    }
+
+    /* Panier */
+    #panier-btn {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      background: #1abc9c;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #panier-btn span {
+      background: red; 
+      border-radius: 50%; 
+      padding: 3px 8px; 
+      margin-left: 5px; 
+    }
+    #panier {
+      display: none; 
+      position: fixed; 
+      right: 20px; 
+      top: 70px; 
+      width: 340px; 
+      background: white; 
+      border-radius: 10px; 
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2); 
+      padding: 15px; 
+      z-index: 1000;
+    } 
+    #panier ul { list-style: none; padding-left: 0;}
+    #panier li { 
+      margin: 8px auto;
+      border-bottom: 1px solid #ddd;
+      padding: 5px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .supprimer-item {
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 3px 6px;
+      cursor: pointer;
+    }
+
+    #commander-btn { 
+      display: block;
+      margin: 10px auto;
+      background: #e67e22;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    } 
+
+    /* Formulaire commande */
+    #formulaire { display: none; margin-top: 15px;}
+    #formulaire input { 
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    } 
+    #valider-btn { 
+      background: #27ae60;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      color: white;
+      font-weight: bold;
+      width: 100%;
+      cursor: pointer;
+    } 
+
+    /* Produits */
+    section { padding: 40px 20px; margin-top: 20px;}
+    section h2 { text-align: center; margin-bottom: 20px; color: #2c3e50;} 
+    
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: auto;
+    } 
+    .produit {
+      background: white; 
+      border-radius: 10px;
+      padding: 15px; 
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      text-align: center;
+    } 
+    .produit img { max-width: 100%; height: auto; border-radius: 10px; }
+    .produit h3 { color: #2c3e50; } 
+    .produit button { 
+      background: #1abc9c;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* Admin */
+    #admin { 
+      background: #ecf0f1;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: 20px auto;
+    }
+    #admin input {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    #ajouter-produit {
+      background: #2980b9;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: bold;
+    }
+
+    footer {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+    }
+  </style>	
+</head>
+<body>
+<header>
+  <h1>FATOUSHA FASHION</h1>
+  <p>Produits de bureau, habillement, fournitures et cosmétiques</p>
+  <button id="panier-btn">Panier <span id="compteur">0</span></button>
+</header>
+
+<!-- Panier -->
+<div id="panier">
+  <h3>Votre panier</h3>
+  <ul id="liste-panier"></ul>
+  <button id="commander-btn">Commander</button>
+  <div id="formulaire">
+    <h3>Formulaire de commande</h3>
+    <input type="text" id="nom" placeholder="Nom" required>
+    <input type="text" id="adresse" placeholder="Adresse" required>
+    <input type="tel" id="telephone" placeholder="Téléphone" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <button id="valider-btn">Valider la commande</button>
+  </div>
+</div>
+
+<!-- Menu -->
+<nav>
+  <a href="#bureau">Bureau</a>
+  <a href="#habillement">Habillement</a>
+  <a href="#cosmetiques">Cosmétiques</a>
+</nav>
+
+<!-- Sections produits -->
+<section id="bureau">
+  <h2>Produits de bureau</h2>
+  <div class="grid" id="produits-bureau"></div>
+</section>
+
+<section id="habillement">
+  <h2>Habillement</h2>
+  <div class="grid" id="produits-habillement"></div>
+</section>
+
+<section id="cosmetiques">
+  <h2>Cosmétiques</h2>
+  <div class="grid" id="produits-cosmetiques"></div>
+</section>
+
+<!-- Connexion Admin -->
+<div style="text-align:center; margin-top:20px;">
+  <button id="login-admin">Connexion Admin</button>
+</div>
+
+<!-- Admin caché -->
+<section id="admin" style="display:none;">
+  <h2>Espace Admin - Ajouter un produit </h2> 
+  <input type="text" id="cat" placeholder="Catégorie (bureau, habillement, cosmetiques)" required>
+  <input type="text" id="nom-produit" placeholder="Nom du produit" required>
+  <input type="text" id="prix-produit" placeholder="Prix" required>
+  <input type="text" id="img-produit" placeholder="URL de l'image" required>
+  <button id="ajouter-produit">Ajouter produit</button>
+</section>
+	
+<footer>
+  <p>&copy;2025 Fatousha Fashion</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@2.6.4/dist/email.min.js"></script>
+<script>
+// JS Variables
+const compteur = document.getElementById("compteur");
+const panierDiv = document.getElementById("panier");
+const listePanier = document.getElementById("liste-panier");
+const panierBtn = document.getElementById("panier-btn");
+const commanderBtn = document.getElementById("commander-btn");
+const formulaire = document.getElementById("formulaire");
+const validerBtn = document.getElementById("valider-btn");
+const ajouterProduitBtn = document.getElementById("ajouter-produit");
+const adminSection = document.getElementById("admin");
+const loginBtn = document.getElementById("login-admin");
+
+// Initialisation du panier et des produits 
+let panier = JSON.parse(localStorage.getItem("panier")) || [];
+let produits = JSON.parse(localStorage.getItem("produits")) || {
+  bureau:[
+    { nom:"Sac à dos étudiant", prix:"4469F", img:"/images/aef5e68af78248ae904eea8db507f42e.jpg"},
+    { nom:"Sac à dos enfants", prix:"5994F", img:"/images/a37a6ed594084fa78ce126db286c5bab.jpg"}
+  ],
+  habillement:[
+    { nom:"Habillement Homme", prix:"13975F", img:"IMG-20250910-WA0091.jpg"}
+  ],
+  cosmetiques:[
+    { nom:"Crème visage hydratante", prix:"8900F", img:"/image_cosmetique.png"}
+  ]
+};
+
+// Afficher les produits
+function afficherProduits() {
+  for (let cat in produits) {
+    let container = document.getElementById("produits-" + cat);
+    container.innerHTML = "";
+    produits[cat].forEach((p) => {
+      let div = document.createElement("div");
+      div.classList.add("produit");
+      div.innerHTML = `
+        <img src="${p.img}" alt="${p.nom}">
+        <h3>${p.nom}</h3>
+        <p>${p.prix}</p>
+        <button onclick="ajouterAuPanier('${p.nom}', '${p.prix}')">Ajouter au panier</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+}
+
+// Ajouter produit (Admin)
+ajouterProduitBtn.addEventListener("click", () => {
+  let cat = document.getElementById("cat").value.trim().toLowerCase();
+  let nom = document.getElementById("nom-produit").value.trim();
+  let prix = document.getElementById("prix-produit").value.trim();
+  let img = document.getElementById("img-produit").value.trim();
+
+  if (produits[cat]) {
+    produits[cat].push({nom, prix, img});
+    localStorage.setItem("produits", JSON.stringify(produits));
+    afficherProduits();
+    alert("Produit ajouté !");
+  } else {
+    alert("Catégorie incorrecte !");
+  }
+});
+
+// Ajouter au panier
+function ajouterAuPanier(nom , prix) {
+  panier.push({nom , prix});
+  localStorage.setItem("panier", JSON.stringify(panier));
+  compteur.innerText = panier.length;
+  afficherPanier();
+}
+
+// Afficher/masquer le panier
+panierBtn.addEventListener("click", () => {
+  panierDiv.style.display = panierDiv.style.display === "block" ? "none" : "block";
+});
+
+// Afficher contenu panier
+function afficherPanier() {
+  listePanier.innerHTML = "";
+  panier.forEach((item, index) => {
+    let li = document.createElement("li");
+    li.innerHTML = `${item.nom} - ${item.prix} 
+      <button class="supprimer-item" onclick="supprimerDuPanier(${index})">X</button>`;
+    listePanier.appendChild(li);
+  });
+}
+
+// Supprimer un item du panier
+function supprimerDuPanier(index) {
+  panier.splice(index, 1);
+  localStorage.setItem("panier", JSON.stringify(panier));
+  compteur.innerText = panier.length;
+  afficherPanier();
+}
+
+// Commander
+commanderBtn.addEventListener("click", () => {
+  formulaire.style.display = "block";
+});
+
+// Valider commande + EmailJS
+validerBtn.addEventListener("click", () => {
+  const nom = document.getElementById("nom").value.trim();
+  const adresse = document.getElementById("adresse").value.trim();
+  const tel = document.getElementById("telephone").value.trim();
+  const email = document.getElementById("email").value.trim();
+
+  if (nom && adresse && tel && email) {
+    let templateParams = {
+      to_email: "fatouchatoure91@gmail.com",
+      from_name: nom,
+      from_email: email,
+      message: `Nouvelle commande :
+      Nom: ${nom}
+      Adresse: ${adresse}
+      Téléphone: ${tel}
+      Email: ${email}
+      Panier: ${JSON.stringify(panier)}`
+    };
+
+    emailjs.send("service_id", "template_id", templateParams, "public_key")
+      .then(() => {
+        alert("Commande envoyée avec succès ✅");
+        panier = [];
+        localStorage.removeItem("panier");
+        compteur.innerText = panier.length;
+        afficherPanier();
+        document.getElementById("nom").value = "";
+        document.getElementById("adresse").value = "";
+        document.getElementById("telephone").value = "";
+        document.getElementById("email").value = "";
+        formulaire.style.display = "none";
+      }, (error) => {
+        alert("Erreur lors de l’envoi ❌: " + JSON.stringify(error));
+      });
+
+  } else {
+    alert('Veuillez remplir tous les champs!');
+  }
+});
+
+// Connexion Admin
+loginBtn.addEventListener("click", () => {
+  const motDePasse = prompt("Entrez le mot de passe Admin :"); 
+  if (motDePasse === "fatousha2025") {
+    adminSection.style.display = "block"; 
+    alert("Bienvenue Admin ✅ ");
+  } else {
+    alert("Mot de passe incorrect ❌ ");
+  }
+});
+
+// Initialisation
+afficherProduits();
+afficherPanier();
+compteur.innerText = panier.length;
+
+</script>
+</body>
+</html>
